@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Lyn ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink:     #ffb3c6;
+      --lavender: #c9b8f0;
+      --gold:     #ffd580;
+      --mint:     #a8f0d6;
+      --white:    #f0eeff;
+    }
+
+    body {
+      background: #060415;
+      color: var(--white);
+      font-family: 'Nunito', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    canvas#sky {
+      position: fixed;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .page { position: relative; z-index: 1; }
+
+    /* ── Floating sparkle particles ── */
+    .sp {
+      position: fixed;
+      bottom: -20px;
+      pointer-events: none;
+      z-index: 2;
+      font-size: var(--sz, 14px);
+      left: var(--x, 50%);
+      opacity: 0;
+      animation: floatUp var(--d, 9s) ease-in infinite var(--dl, 0s);
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: .5; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .moon {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff5cc, #ffd580 40%, #e8a030);
+      box-shadow: 0 0 50px #ffd58066, 0 0 100px #ffd58033;
+      margin-bottom: 2.5rem;
+      animation: moonPulse 4s ease-in-out infinite alternate;
+    }
+    @keyframes moonPulse {
+      from { box-shadow: 0 0 40px #ffd58055, 0 0 80px #ffd58022; }
+      to   { box-shadow: 0 0 70px #ffd580aa, 0 0 140px #ffd58055; }
+    }
+
+    .sub-label {
+      font-size: .8rem;
+      letter-spacing: .45em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .3s;
+    }
+
+    .title-line1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--pink), var(--lavender), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 25px rgba(255,179,198,.4));
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .6s, shimmer 5s ease-in-out infinite 1.5s;
+    }
+
+    .title-name {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(4.5rem, 15vw, 10rem);
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--gold) 20%, var(--pink) 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 35px rgba(255,213,128,.55));
+      opacity: 0;
+      animation: fadeUp .9s ease forwards .9s;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%,100% { filter: drop-shadow(0 0 20px rgba(255,179,198,.3)); }
+      50%      { filter: drop-shadow(0 0 45px rgba(255,213,128,.65)); }
+    }
+
+    .scroll-hint {
+      margin-top: 3.5rem;
+      font-size: .75rem;
+      letter-spacing: .4em;
+      color: var(--lavender);
+      opacity: 0;
+      animation: fadeUp .9s ease forwards 1.4s, bob 2.5s ease-in-out infinite 2.3s;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(9px); }
+    }
+
+    /* ── Message section ── */
+    .msg-section {
+      padding: 7rem 2rem 5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .section-label {
+      font-size: .75rem;
+      letter-spacing: .45em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      opacity: .7;
+    }
+
+    .msg-card {
+      max-width: 580px;
+      width: 100%;
+      background: rgba(255,179,198,.07);
+      border: 1px solid rgba(255,179,198,.2);
+      border-radius: 28px;
+      padding: 3.5rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .9s ease, transform .9s ease;
+    }
+    .msg-card.visible { opacity: 1; transform: translateY(0); }
+
+    .msg-card::before {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0%,
+        rgba(255,179,198,.05) 20%,
+        transparent 40%,
+        rgba(201,184,240,.05) 60%,
+        transparent 80%
+      );
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .msg-quote {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 600;
+      color: var(--pink);
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .msg-note {
+      margin-top: 1.5rem;
+      font-size: .9rem;
+      color: rgba(240,238,255,.45);
+      position: relative;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      max-width: 420px;
+      width: 90%;
+      margin: 0 auto;
+      color: rgba(201,184,240,.35);
+      font-size: .8rem;
+      letter-spacing: .4em;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(201,184,240,.2);
+    }
+
+    /* ── Cake section ── */
+    .cake-section {
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .cake-emoji {
+      font-size: 5.5rem;
+      display: inline-block;
+      animation: cakeFloat 3.5s ease-in-out infinite;
+    }
+    @keyframes cakeFloat {
+      0%,100% { transform: translateY(0) rotate(-4deg); }
+      50%      { transform: translateY(-14px) rotate(4deg); }
+    }
+
+    .cake-heading {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .cake-note {
+      font-size: .9rem;
+      color: rgba(240,238,255,.45);
+      max-width: 380px;
+    }
+
+    /* ── Wish cards grid ── */
+    .wishes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.5rem;
+      max-width: 700px;
+      width: 90%;
+      margin: 0 auto;
+      padding-bottom: 7rem;
+    }
+
+    .wish-card {
+      background: rgba(201,184,240,.06);
+      border: 1px solid rgba(201,184,240,.14);
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .wish-card.visible { opacity: 1; transform: translateY(0); }
+    .wish-card:nth-child(2) { transition-delay: .15s; }
+    .wish-card:nth-child(3) { transition-delay: .3s; }
+
+    .wish-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: .75rem;
+      animation: twinkleIcon 3s ease-in-out infinite;
+    }
+    .wish-card:nth-child(2) .wish-icon { animation-delay: 1s; }
+    .wish-card:nth-child(3) .wish-icon { animation-delay: 2s; }
+
+    @keyframes twinkleIcon {
+      0%,100% { transform: scale(1) rotate(0deg);   opacity: 1; }
+      50%      { transform: scale(.85) rotate(15deg); opacity: .6; }
+    }
+
+    .wish-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--pink);
+      margin-bottom: .4rem;
+    }
+    .wish-text {
+      font-size: .85rem;
+      line-height: 1.65;
+      color: rgba(240,238,255,.55);
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,179,198,.1);
+      font-size: .85rem;
+      color: rgba(240,238,255,.35);
+      letter-spacing: .05em;
+    }
+    footer span { color: var(--pink); }
+  </style>
+</head>
+<body>
+
+<!-- Sky canvas -->
+<canvas id="sky"></canvas>
+
+<!-- Floating sparkles -->
+<div class="sp" style="--x:5%;  --d:10s; --dl:0s;   --sz:14px;">✦</div>
+<div class="sp" style="--x:14%; --d:13s; --dl:1.5s;  --sz:11px;">⋆</div>
+<div class="sp" style="--x:23%; --d:9s;  --dl:3s;    --sz:18px;">✧</div>
+<div class="sp" style="--x:35%; --d:11s; --dl:.7s;   --sz:13px;">✦</div>
+<div class="sp" style="--x:46%; --d:8s;  --dl:2.2s;  --sz:10px;">⋆</div>
+<div class="sp" style="--x:57%; --d:12s; --dl:4.5s;  --sz:16px;">✧</div>
+<div class="sp" style="--x:65%; --d:9.5s;--dl:1s;    --sz:20px;">✦</div>
+<div class="sp" style="--x:74%; --d:14s; --dl:3s;    --sz:12px;">⋆</div>
+<div class="sp" style="--x:83%; --d:10s; --dl:5.5s;  --sz:15px;">✧</div>
+<div class="sp" style="--x:92%; --d:8.5s;--dl:2s;    --sz:18px;">✦</div>
+<div class="sp" style="--x:42%; --d:15s; --dl:7s;    --sz:10px;">⋆</div>
+<div class="sp" style="--x:78%; --d:9s;  --dl:8s;    --sz:14px;">✧</div>
+<div class="sp" style="--x:30%; --d:11s; --dl:9s;    --sz:18px;">✦</div>
+
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="moon"></div>
+    <p class="sub-label">✦ a little something for ✦</p>
+    <h1 class="title-line1">Happy Birthday,</h1>
+    <h1 class="title-name">Lyn ✨</h1>
+    <p class="scroll-hint">↓ scroll down ↓</p>
+  </section>
+
+  <!-- ── MESSAGE ── -->
+  <section class="msg-section">
+    <p class="section-label">✧ a message from your sibling ✧</p>
+    <div class="msg-card" id="msgCard">
+      <p class="msg-quote">"Happy bday ma sissy"</p>
+      <p class="msg-note">May your day be as magical as you are 🌙</p>
+    </div>
+  </section>
+
+  <!-- ── DIVIDER ── -->
+  <div class="divider">✦ ✦ ✦</div>
+
+  <!-- ── CAKE ── -->
+  <section class="cake-section">
+    <span class="cake-emoji">🎂</span>
+    <p class="cake-heading">Make a wish, Lyn!</p>
+    <p class="cake-note">Close your eyes, take a deep breath, and wish for something wonderful ✨</p>
+  </section>
+
+  <!-- ── WISH CARDS ── -->
+  <div class="wishes">
+    <div class="wish-card" id="w1">
+      <span class="wish-icon">🌸</span>
+      <p class="wish-title">Joy</p>
+      <p class="wish-text">May laughter fill every corner of your day</p>
+    </div>
+    <div class="wish-card" id="w2">
+      <span class="wish-icon">💫</span>
+      <p class="wish-title">Magic</p>
+      <p class="wish-text">May every moment sparkle with wonder</p>
+    </div>
+    <div class="wish-card" id="w3">
+      <span class="wish-icon">🌙</span>
+      <p class="wish-title">Dreams</p>
+      <p class="wish-text">May all your dreams come true this year</p>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    Made with <span>♥</span> for the best sis in the universe — Happy Birthday, Lyn 🌟
+  </footer>
+
+</div>
+
+<script>
+  /* ── Star field ─────────────────────────────────── */
+  const canvas = document.getElementById('sky');
+  const ctx    = canvas.getContext('2d');
+  let W, H, stars = [], shooters = [];
+
+  const COLORS = ['#ffffff','#ffb3c6','#c9b8f0','#ffd580','#a8f0d6'];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function mkStars() {
+    const n = Math.floor(W * H / 2800);
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.4 + .3,
+      a: Math.random(),
+      spd: Math.random() * .018 + .005,
+      dir: Math.random() > .5 ? 1 : -1,
+      col: COLORS[Math.floor(Math.random() * COLORS.length)]
+    }));
+  }
+
+  function spawnShooter() {
+    if (Math.random() < .35) {
+      shooters.push({
+        x: Math.random() * W * .65,
+        y: Math.random() * H * .45,
+        len: Math.random() * 110 + 60,
+        spd: Math.random() * 9 + 5,
+        a: 1,
+        angle: Math.PI / 5
+      });
+    }
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    /* background */
+    const bg = ctx.createRadialGradient(W*.5, H*.3, 0, W*.5, H*.3, H);
+    bg.addColorStop(0,   '#1e0a40');
+    bg.addColorStop(.5,  '#0f0825');
+    bg.addColorStop(1,   '#060415');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    /* twinkling stars */
+    stars.forEach(s => {
+      s.a += s.spd * s.dir;
+      if (s.a >= 1 || s.a <= .08) s.dir *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.col;
+      ctx.globalAlpha = s.a;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* shooting stars */
+    shooters = shooters.filter(s => s.a > 0);
+    shooters.forEach(s => {
+      const tx = s.x - Math.cos(s.angle) * s.len;
+      const ty = s.y - Math.sin(s.angle) * s.len;
+      const g  = ctx.createLinearGradient(tx, ty, s.x, s.y);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(1, `rgba(255,230,210,${s.a})`);
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(s.x, s.y);
+      ctx.strokeStyle = g;
+      ctx.lineWidth   = 1.5;
+      ctx.stroke();
+      s.x += Math.cos(s.angle) * s.spd;
+      s.y += Math.sin(s.angle) * s.spd;
+      s.a -= .016;
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', () => { resize(); mkStars(); });
+  resize(); mkStars(); frame();
+  setInterval(spawnShooter, 2800);
+
+  /* ── Scroll reveal ───────────────────────────── */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: .12 });
+
+  ['msgCard','w1','w2','w3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) obs.observe(el);
+  });
+</script>
+</body>
+</html>
